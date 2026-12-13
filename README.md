@@ -1,6 +1,13 @@
-# Xgo Outback Dash — v1.2
+# Xgo Outback Dash — v1.3
 
 An original Australian arcade game: help Roo hop the rocks and grab the gold coins in the Outback. Score points for distance and coins, and try to beat your best.
+
+## What's new in v1.3 — Peak Performance upgrade
+- Smoother game loop: HUD text is now only written when a value actually changes (was 3 DOM writes every frame); static sun + ground pre-rendered once to an offscreen canvas and blitted per frame (was redrawn arc-by-arc every frame); coin font/textAlign set once per frame, not per coin.
+- Less garbage per frame: obstacles and coins now move and are culled in place (was 2 forEach + 2 filter allocations every frame); plain for-loops instead of per-frame closures.
+- Fixed a real bug: double-tapping Start used to run two animation loops at 2x speed — the live loop is now cancelled before a restart. The loop also pauses when the tab is hidden.
+- Demo log now builds entries with textContent instead of parsing innerHTML; pointer input is passive with `touch-action: none` on the canvas.
+- No features removed, no prices changed. Gameplay, scoring, demo labelling and honest limits unchanged.
 
 ## What's new in v1.2
 - 2027-spec polish: glassy HUD and demo-log panel with soft shadows and rounded corners, tighter header, tabular numbers on score/coins/best, larger touch targets (48px Start button), focus-visible outline, responsive phone + desktop layout (shorter canvas on small phones), and a small on-screen demo log ("Demo log · simulated entries only", timestamped, capped at 8, with Clear) for game starts, coin milestones and game over.
@@ -39,3 +46,5 @@ Local draft only. Not published, not on GitHub, not on Gumroad. Awaiting Joel's 
 ## Testing
 
 v1.2 re-test, 13 Dec 2026: `node --check` pass; jsdom 8/8 pass — page loads, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", core actions work and are logged, Clear log works.
+
+v1.3 re-test, 13 Dec 2026: `node --check` pass; jsdom 7/7 pass — page loads, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", Start works and is logged, the loop advances the score, a mid-game restart runs a single loop, Clear log works.

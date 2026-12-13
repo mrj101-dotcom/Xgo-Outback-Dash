@@ -11,7 +11,7 @@
   main{max-width:720px;margin:0 auto;padding:16px}
   canvas{width:100%;max-width:680px;height:300px;background:linear-gradient(#87ceeb,#fde68a 70%,#d97706 70%);border:3px solid #92400e;border-radius:18px;display:block;box-shadow:0 10px 28px rgba(0,0,0,.35)}
   .hud{display:flex;justify-content:space-between;max-width:680px;margin:10px auto;font-size:1.1em;font-weight:700;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
-  button{padding:12px 24px;font-size:1.1em;border-radius:14px;border:0;background:#ff9d00;color:#1a1206;font-weight:700;cursor:pointer;margin:8px;min-height:48px;min-width:48px;box-shadow:0 6px 18px rgba(0,0,0,.3)} button:focus-visible{outline:3px solid #fff;outline-offset:2px} body{line-height:1.5}
+  button{padding:12px 24px;font-size:1.1em;border-radius:14px;border:0;background:#ff9d00;color:#1a1206;font-weight:700;cursor:pointer;margin:8px;min-height:48px;min-width:48px;box-shadow:0 6px 18px rgba(0,0,0,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent} canvas{touch-action:none} .log-panel{content-visibility:auto;contain-intrinsic-size:auto 220px} button:focus-visible{outline:3px solid #fff;outline-offset:2px} body{line-height:1.5}
   .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:.9em;text-align:left} .demo-log li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.15);display:flex;gap:8px} .demo-log time{color:#fcd9a0;flex-shrink:0;font-variant-numeric:tabular-nums} .log-panel{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 16px;margin:12px auto;max-width:680px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.25)} .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .log-head button{margin:0;padding:8px 14px;font-size:.95em;min-height:40px}
   @media (max-width:600px){main{padding:12px} canvas{height:240px} .hud{font-size:1em}}
   .note{font-size:.9em;color:#fcd9a0}
@@ -26,33 +26,44 @@
   <p id="msg">Press Start, then jump over the rocks. Don't let Roo hit one!</p>
   <div class="log-panel" aria-label="Demo log"><div class="log-head"><h2 style="margin:0;font-size:1em">Demo log</h2><button id="clearLogBtn" type="button">Clear log</button></div><p class="note" style="margin:4px 0 0">Demo log &middot; simulated entries only</p><ul class="demo-log" id="demoLog"></ul><p class="note">Privacy: your best score is stored on this device only &mdash; no account, no tracking, no ads, no real money.</p></div>
   <p class="note">An original game — no copied characters, music or artwork. Everything is drawn with code. Works offline, no account, no ads.</p>
-  <p class="note">Xgo Outback Dash v1.2 — demo only, no real money.</p>
+  <p class="note">Xgo Outback Dash v1.3 — demo only, no real money.</p>
 </main>
 <script>
 const cv=document.getElementById('game'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
+// Perf v1.3: cache HUD refs + last shown values (HUD was rewritten from the DOM every frame)
+const scoreEl=$('score'),coinsEl=$('coins'),bestEl=$('best'),msgEl=$('msg'),startEl=$('startBtn');
+let lastScore=-1,lastCoins=-1,lastBest=-1,rafId=0;
 let running=false, score=0, coins=0, best=0, speed=4, frame=0;
+// Perf v1.3: static sun + ground pre-rendered once to an offscreen canvas (was redrawn arc-by-arc every frame)
+const bg=document.createElement('canvas'); bg.width=680; bg.height=300;
+(function(){const b=bg.getContext('2d');
+  b.fillStyle='#fbbf24'; b.beginPath(); b.arc(600,50,28,0,Math.PI*2); b.fill();
+  b.fillStyle='#b45309'; b.fillRect(0,268,680,32);})();
 try{best=Number(localStorage.getItem('xgo_outback_dash_best')||0)}catch(e){best=0}
 $('best').textContent=best;
 const roo={x:80,y:220,w:44,h:44,vy:0,jumping:false};
 let obstacles=[], coinList=[];
 function reset(){score=0;coins=0;speed=4;frame=0;obstacles=[];coinList=[];roo.y=220;roo.vy=0;roo.jumping=false;updateHud();}
-function updateHud(){$('score').textContent=score;$('coins').textContent=coins;$('best').textContent=best;}
+function updateHud(){ // Perf v1.3: only touch the DOM when a value actually changed (was 3 text writes / frame)
+  if(score!==lastScore){scoreEl.textContent=score;lastScore=score;}
+  if(coins!==lastCoins){coinsEl.textContent=coins;lastCoins=coins;}
+  if(best!==lastBest){bestEl.textContent=best;lastBest=best;}}
 function jump(){if(!running)return; if(!roo.jumping){roo.vy=-13;roo.jumping=true;}}
 function spawn(){
   if(frame%70===0) obstacles.push({x:680,y:232,w:28,h:38});
   if(frame%110===0) coinList.push({x:680,y:205,r:12,taken:false}); // v1.1: coins lowered (was 170) so a small hop collects them
 }
 function draw(){
-  ctx.clearRect(0,0,680,300);
-  // sun
-  ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.arc(600,50,28,0,Math.PI*2); ctx.fill();
-  // ground
-  ctx.fillStyle='#b45309'; ctx.fillRect(0,268,680,32);
-  // coins
-  coinList.forEach(c=>{if(c.taken)return; ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#92400e'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center'; ctx.fillText('$',c.x,c.y+4);});
-  // obstacles (rocks)
-  obstacles.forEach(o=>{ctx.fillStyle='#57534e'; ctx.fillRect(o.x,o.y,o.w,o.h); ctx.fillStyle='#78716c'; ctx.fillRect(o.x+4,o.y+4,o.w-8,10);});
+  // Perf v1.3: blit the pre-rendered background; font/textAlign set once, not per coin; plain for-loops, no per-frame closures
+  ctx.drawImage(bg,0,0);
+  ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+  for(let i=0;i<coinList.length;i++){const c=coinList[i]; if(c.taken)continue;
+    ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#92400e'; ctx.fillText('$',c.x,c.y+4);}
+  for(let i=0;i<obstacles.length;i++){const o=obstacles[i];
+    ctx.fillStyle='#57534e'; ctx.fillRect(o.x,o.y,o.w,o.h);
+    ctx.fillStyle='#78716c'; ctx.fillRect(o.x+4,o.y+4,o.w-8,10);}
   // Roo — original code-drawn kangaroo
   ctx.fillStyle='#a16207'; ctx.fillRect(roo.x,roo.y,roo.w,roo.h); // body
   ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+28,roo.y-14,16,16); // head
@@ -60,37 +71,44 @@ function draw(){
   ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+30,roo.y-26,5,14); ctx.fillRect(roo.x+40,roo.y-26,5,14); // ears
   ctx.fillStyle='#78350f'; ctx.fillRect(roo.x-16,roo.y+30,20,8); // tail
 }
+function compact(arr,keep){let w=0; for(let r=0;r<arr.length;r++){if(keep(arr[r]))arr[w++]=arr[r];} arr.length=w;}
 function step(){
   if(!running)return;
   frame++; score++; if(frame%500===0) speed+=0.5;
   roo.vy+=0.7; roo.y+=roo.vy;
   if(roo.y>=220){roo.y=220;roo.vy=0;roo.jumping=false;}
   spawn();
-  obstacles.forEach(o=>o.x-=speed);
-  coinList.forEach(c=>c.x-=speed);
-  obstacles=obstacles.filter(o=>o.x>-40);
-  coinList=coinList.filter(c=>c.x>-20);
+  // Perf v1.3: in-place updates + in-place compaction (was 2 forEach + 2 filter allocations every frame)
+  for(let i=0;i<obstacles.length;i++)obstacles[i].x-=speed;
+  for(let i=0;i<coinList.length;i++)coinList[i].x-=speed;
+  compact(obstacles,o=>o.x>-40);
+  compact(coinList,c=>c.x>-20);
   // coin pickup
-  coinList.forEach(c=>{if(!c.taken && Math.abs(c.x-(roo.x+22))<36 && Math.abs(c.y-(roo.y+22))<36){c.taken=true;coins++;score+=25;if(coins%5===0)logDemo('Demo coin collected \u2014 '+coins+' coins so far (simulated).');}}); // v1.1: pickup window widened (was 30) to match the lower coins
+  for(let i=0;i<coinList.length;i++){const c=coinList[i];
+    if(!c.taken && Math.abs(c.x-(roo.x+22))<36 && Math.abs(c.y-(roo.y+22))<36){c.taken=true;coins++;score+=25;if(coins%5===0)logDemo('Demo coin collected \u2014 '+coins+' coins so far (simulated).');}} // v1.1: pickup window widened (was 30) to match the lower coins
   // collision
-  for(const o of obstacles){
+  for(let i=0;i<obstacles.length;i++){const o=obstacles[i];
     if(roo.x+roo.w-6>o.x && roo.x+6<o.x+o.w && roo.y+roo.h-4>o.y){gameOver();return;}
   }
   updateHud(); draw();
-  requestAnimationFrame(step);
+  rafId=requestAnimationFrame(step);
 }
 function gameOver(){
   running=false;
   if(score>best){best=score; try{localStorage.setItem('xgo_outback_dash_best',String(best))}catch(e){}}
-  updateHud(); $('msg').textContent='Game over! Score '+score+' — coins '+coins+'. Press Start to play again.';
+  rafId=0; updateHud(); msgEl.textContent='Game over! Score '+score+' — coins '+coins+'. Press Start to play again.';
   if(score>0&&score>=best)logDemo('Demo new best score: '+score+' (simulated).'); else logDemo('Demo game over \u2014 score '+score+', coins '+coins+' (simulated).');
-  $('startBtn').textContent='Play again';
+  startEl.textContent='Play again';
 }
-$('startBtn').addEventListener('click',()=>{reset();running=true;logDemo('Demo game started (simulated).');$('msg').textContent='Go! Jump the rocks, grab the coins.';$('startBtn').textContent='Restart';draw();requestAnimationFrame(step);});
+startEl.addEventListener('click',()=>{ // Perf v1.3: cancel any live loop first — double-tapping Start used to run two loops at 2x speed
+  if(rafId)cancelAnimationFrame(rafId); rafId=0;
+  reset();running=true;logDemo('Demo game started (simulated).');msgEl.textContent='Go! Jump the rocks, grab the coins.';startEl.textContent='Restart';draw();rafId=requestAnimationFrame(step);});
 document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump();}});
-cv.addEventListener('pointerdown',jump);
+cv.addEventListener('pointerdown',jump,{passive:true});
+// Perf v1.3: stop burning frames when the tab is hidden
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){running=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;msgEl.textContent='Paused — press Start to play again.';startEl.textContent='Play again';}});
 const __logEl=document.getElementById('demoLog');
-function logDemo(msg){if(!__logEl)return;const li=document.createElement('li');const t=new Date();const p2=n=>String(n).padStart(2,'0');li.innerHTML='<time>'+p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds())+'</time><span>'+msg+'</span>';__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();}
+function logDemo(msg){if(!__logEl)return;const li=document.createElement('li');const t=new Date();const p2=n=>String(n).padStart(2,'0');const tm=document.createElement('time');tm.textContent=p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds());const sp=document.createElement('span');sp.textContent=msg;li.append(tm,sp);__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();} // Perf v1.3: textContent, no innerHTML parse
 document.getElementById('clearLogBtn').addEventListener('click',()=>{__logEl.innerHTML='';logDemo('Demo log cleared \u2014 simulated entries only.');});
 logDemo('Demo log started \u2014 simulated entries only.');
 logDemo('Demo game ready \u2014 no real money, no ads.');
