@@ -81,6 +81,8 @@ Open `index.html` in any modern browser. No install, no server, no internet need
 ## Status
 v101.0 local only. Not on Google Play — see `google-play-pack.md` for the submission checklist; Joel still needs to create the Google Play developer account himself and complete the listing. Not submitted anywhere, no account created.
 
+**Android wrapper built 13 Dec 2026:** Capacitor 7 wrapper in `android-wrapper/` (app ID `au.com.xgo.outbackdash`, versionCode 101, versionName 101.0). Release .aab built cleanly (`BUILD SUCCESSFUL`, 75 tasks) at `android-wrapper/dist/xgo-outback-dash-v101.0-release.aab` — **unsigned, needs an upload-key signature via Play App Signing before submission**. Debug .apk for phone testing at `android-wrapper/dist/xgo-outback-dash-v101.0-debug.apk` (signed with debug key, verified with `apksigner` + `aapt2`). Build guide: `android-wrapper/BUILD.md`.
+
 ## Testing
 
 v101.0 re-test, 13 Dec 2026: `node --check` pass (script extracted from `index.html`); jsdom 23/23 pass, 0 JS errors — page loads, version is v101.0 with no v100 string remaining, HUD has Crypto / Combo / Level, crypto legend present (BTC +50, MORPHO +40, SOL +25), no-real-crypto/money wording present, 4 coin types with correct values, Start works and score advances, double jump works, duck works, pause freezes and resumes, power-up spawns, game over saves and the leaderboard renders, demo log seeded, responsive CSS checks (600px breakpoint, fluid canvas, no horizontal overflow), keyboard hint mentions the double jump.
