@@ -6,24 +6,27 @@
 <title>Xgo Outback Dash</title>
 <style>
   *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#1a1206;color:#fff3d6;text-align:center}
-  header{padding:16px;background:linear-gradient(135deg,#ff9d00,#c2410c)}
+  header{padding:12px 16px;background:linear-gradient(135deg,#ff9d00,#c2410c)}
   header h1{margin:0;color:#fff} header p{margin:6px 0 0}
   main{max-width:720px;margin:0 auto;padding:16px}
-  canvas{width:100%;max-width:680px;height:300px;background:linear-gradient(#87ceeb,#fde68a 70%,#d97706 70%);border:3px solid #92400e;border-radius:12px;display:block}
-  .hud{display:flex;justify-content:space-between;max-width:680px;margin:10px auto;font-size:1.1em;font-weight:700}
-  button{padding:12px 24px;font-size:1.1em;border-radius:10px;border:0;background:#ff9d00;color:#1a1206;font-weight:700;cursor:pointer;margin:8px}
+  canvas{width:100%;max-width:680px;height:300px;background:linear-gradient(#87ceeb,#fde68a 70%,#d97706 70%);border:3px solid #92400e;border-radius:18px;display:block;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+  .hud{display:flex;justify-content:space-between;max-width:680px;margin:10px auto;font-size:1.1em;font-weight:700;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+  button{padding:12px 24px;font-size:1.1em;border-radius:14px;border:0;background:#ff9d00;color:#1a1206;font-weight:700;cursor:pointer;margin:8px;min-height:48px;min-width:48px;box-shadow:0 6px 18px rgba(0,0,0,.3)} button:focus-visible{outline:3px solid #fff;outline-offset:2px} body{line-height:1.5}
+  .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:.9em;text-align:left} .demo-log li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.15);display:flex;gap:8px} .demo-log time{color:#fcd9a0;flex-shrink:0;font-variant-numeric:tabular-nums} .log-panel{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 16px;margin:12px auto;max-width:680px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.25)} .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .log-head button{margin:0;padding:8px 14px;font-size:.95em;min-height:40px}
+  @media (max-width:600px){main{padding:12px} canvas{height:240px} .hud{font-size:1em}}
   .note{font-size:.9em;color:#fcd9a0}
 </style>
 </head>
 <body>
-<header><h1>Xgo Outback Dash</h1><p>Help Roo hop the rocks and grab the gold coins. Space, tap or click to jump.</p></header>
+<header><h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Xgo Outback Dash</h1><p>Help Roo hop the rocks and grab the gold coins. Space, tap or click to jump.</p></header>
 <main>
   <div class="hud"><span>Score: <span id="score">0</span></span><span>Coins: <span id="coins">0</span></span><span>Best: <span id="best">0</span></span></div>
   <canvas id="game" width="680" height="300"></canvas>
   <div><button id="startBtn">Start game</button></div>
   <p id="msg">Press Start, then jump over the rocks. Don't let Roo hit one!</p>
+  <div class="log-panel" aria-label="Demo log"><div class="log-head"><h2 style="margin:0;font-size:1em">Demo log</h2><button id="clearLogBtn" type="button">Clear log</button></div><p class="note" style="margin:4px 0 0">Demo log &middot; simulated entries only</p><ul class="demo-log" id="demoLog"></ul><p class="note">Privacy: your best score is stored on this device only &mdash; no account, no tracking, no ads, no real money.</p></div>
   <p class="note">An original game — no copied characters, music or artwork. Everything is drawn with code. Works offline, no account, no ads.</p>
-  <p class="note">Xgo Outback Dash v1.1 — demo only, no real money.</p>
+  <p class="note">Xgo Outback Dash v1.2 — demo only, no real money.</p>
 </main>
 <script>
 const cv=document.getElementById('game'), ctx=cv.getContext('2d');
@@ -38,19 +41,24 @@ function updateHud(){$('score').textContent=score;$('coins').textContent=coins;$
 function jump(){if(!running)return; if(!roo.jumping){roo.vy=-13;roo.jumping=true;}}
 function spawn(){
   if(frame%70===0) obstacles.push({x:680,y:232,w:28,h:38});
-  if(frame%110===0) coinList.push({x:680,y:205,r:12,taken:false});
+  if(frame%110===0) coinList.push({x:680,y:205,r:12,taken:false}); // v1.1: coins lowered (was 170) so a small hop collects them
 }
 function draw(){
   ctx.clearRect(0,0,680,300);
+  // sun
   ctx.fillStyle='#fbbf24'; ctx.beginPath(); ctx.arc(600,50,28,0,Math.PI*2); ctx.fill();
+  // ground
   ctx.fillStyle='#b45309'; ctx.fillRect(0,268,680,32);
+  // coins
   coinList.forEach(c=>{if(c.taken)return; ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#92400e'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center'; ctx.fillText('$',c.x,c.y+4);});
+  // obstacles (rocks)
   obstacles.forEach(o=>{ctx.fillStyle='#57534e'; ctx.fillRect(o.x,o.y,o.w,o.h); ctx.fillStyle='#78716c'; ctx.fillRect(o.x+4,o.y+4,o.w-8,10);});
-  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x,roo.y,roo.w,roo.h);
-  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+28,roo.y-14,16,16);
-  ctx.fillStyle='#fff'; ctx.fillRect(roo.x+38,roo.y-10,4,4);
-  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+30,roo.y-26,5,14); ctx.fillRect(roo.x+40,roo.y-26,5,14);
-  ctx.fillStyle='#78350f'; ctx.fillRect(roo.x-16,roo.y+30,20,8);
+  // Roo — original code-drawn kangaroo
+  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x,roo.y,roo.w,roo.h); // body
+  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+28,roo.y-14,16,16); // head
+  ctx.fillStyle='#fff'; ctx.fillRect(roo.x+38,roo.y-10,4,4); // eye
+  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+30,roo.y-26,5,14); ctx.fillRect(roo.x+40,roo.y-26,5,14); // ears
+  ctx.fillStyle='#78350f'; ctx.fillRect(roo.x-16,roo.y+30,20,8); // tail
 }
 function step(){
   if(!running)return;
@@ -62,7 +70,9 @@ function step(){
   coinList.forEach(c=>c.x-=speed);
   obstacles=obstacles.filter(o=>o.x>-40);
   coinList=coinList.filter(c=>c.x>-20);
-  coinList.forEach(c=>{if(!c.taken && Math.abs(c.x-(roo.x+22))<36 && Math.abs(c.y-(roo.y+22))<36){c.taken=true;coins++;score+=25;}});
+  // coin pickup
+  coinList.forEach(c=>{if(!c.taken && Math.abs(c.x-(roo.x+22))<36 && Math.abs(c.y-(roo.y+22))<36){c.taken=true;coins++;score+=25;if(coins%5===0)logDemo('Demo coin collected \u2014 '+coins+' coins so far (simulated).');}}); // v1.1: pickup window widened (was 30) to match the lower coins
+  // collision
   for(const o of obstacles){
     if(roo.x+roo.w-6>o.x && roo.x+6<o.x+o.w && roo.y+roo.h-4>o.y){gameOver();return;}
   }
@@ -73,11 +83,17 @@ function gameOver(){
   running=false;
   if(score>best){best=score; try{localStorage.setItem('xgo_outback_dash_best',String(best))}catch(e){}}
   updateHud(); $('msg').textContent='Game over! Score '+score+' — coins '+coins+'. Press Start to play again.';
+  if(score>0&&score>=best)logDemo('Demo new best score: '+score+' (simulated).'); else logDemo('Demo game over \u2014 score '+score+', coins '+coins+' (simulated).');
   $('startBtn').textContent='Play again';
 }
-$('startBtn').addEventListener('click',()=>{reset();running=true;$('msg').textContent='Go! Jump the rocks, grab the coins.';$('startBtn').textContent='Restart';draw();requestAnimationFrame(step);});
+$('startBtn').addEventListener('click',()=>{reset();running=true;logDemo('Demo game started (simulated).');$('msg').textContent='Go! Jump the rocks, grab the coins.';$('startBtn').textContent='Restart';draw();requestAnimationFrame(step);});
 document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump();}});
 cv.addEventListener('pointerdown',jump);
+const __logEl=document.getElementById('demoLog');
+function logDemo(msg){if(!__logEl)return;const li=document.createElement('li');const t=new Date();const p2=n=>String(n).padStart(2,'0');li.innerHTML='<time>'+p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds())+'</time><span>'+msg+'</span>';__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();}
+document.getElementById('clearLogBtn').addEventListener('click',()=>{__logEl.innerHTML='';logDemo('Demo log cleared \u2014 simulated entries only.');});
+logDemo('Demo log started \u2014 simulated entries only.');
+logDemo('Demo game ready \u2014 no real money, no ads.');
 draw();
 </script>
 </body>
