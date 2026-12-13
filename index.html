@@ -3,116 +3,322 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xgo Outback Dash</title>
+<title>Xgo Outback Dash v101.0</title>
 <style>
-  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#1a1206;color:#fff3d6;text-align:center}
+  *{box-sizing:border-box} body{font-family:system-ui,Arial,sans-serif;margin:0;background:#1a1206;color:#fff3d6;text-align:center;line-height:1.5;overflow-x:hidden}
   header{padding:12px 16px;background:linear-gradient(135deg,#ff9d00,#c2410c)}
   header h1{margin:0;color:#fff} header p{margin:6px 0 0}
   main{max-width:720px;margin:0 auto;padding:16px}
-  canvas{width:100%;max-width:680px;height:300px;background:linear-gradient(#87ceeb,#fde68a 70%,#d97706 70%);border:3px solid #92400e;border-radius:18px;display:block;box-shadow:0 10px 28px rgba(0,0,0,.35)}
-  .hud{display:flex;justify-content:space-between;max-width:680px;margin:10px auto;font-size:1.1em;font-weight:700;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
-  button{padding:12px 24px;font-size:1.1em;border-radius:14px;border:0;background:#ff9d00;color:#1a1206;font-weight:700;cursor:pointer;margin:8px;min-height:48px;min-width:48px;box-shadow:0 6px 18px rgba(0,0,0,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent} canvas{touch-action:none} .log-panel{content-visibility:auto;contain-intrinsic-size:auto 220px} button:focus-visible{outline:3px solid #fff;outline-offset:2px} body{line-height:1.5}
-  .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:.9em;text-align:left} .demo-log li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.15);display:flex;gap:8px} .demo-log time{color:#fcd9a0;flex-shrink:0;font-variant-numeric:tabular-nums} .log-panel{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 16px;margin:12px auto;max-width:680px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.25)} .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .log-head button{margin:0;padding:8px 14px;font-size:.95em;min-height:40px}
-  @media (max-width:600px){main{padding:12px} canvas{height:240px} .hud{font-size:1em}}
+  canvas{width:100%;max-width:680px;height:300px;background:#87ceeb;border:3px solid #92400e;border-radius:18px;display:block;box-shadow:0 10px 28px rgba(0,0,0,.35);touch-action:none}
+  .hud{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;max-width:680px;margin:10px auto;font-size:1.1em;font-weight:700;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;max-width:680px;margin:10px auto}
+  .controls label{font-weight:700;font-size:.95em;display:flex;align-items:center;gap:6px}
+  select{padding:10px 12px;font-size:1em;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#2a1c08;color:#fff3d6;min-height:48px}
+  button{padding:12px 24px;font-size:1.1em;border-radius:14px;border:0;background:#ff9d00;color:#1a1206;font-weight:700;cursor:pointer;margin:8px;min-height:48px;min-width:48px;box-shadow:0 6px 18px rgba(0,0,0,.3);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.secondary{background:#fff3d6;color:#1a1206}
+  button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .btn-row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:680px;margin:0 auto}
+  .btn-row button{margin:4px}
+  .demo-log{list-style:none;padding:0;margin:8px 0 0;max-height:180px;overflow:auto;font-size:.9em;text-align:left} .demo-log li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.15);display:flex;gap:8px} .demo-log time{color:#fcd9a0;flex-shrink:0;font-variant-numeric:tabular-nums}
+  .log-panel{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:14px 16px;margin:12px auto;max-width:680px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.25);content-visibility:auto;contain-intrinsic-size:auto 220px}
+  .log-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap} .log-head button{margin:0;padding:8px 14px;font-size:.95em;min-height:40px}
+  .top-list{list-style:none;padding:0;margin:8px 0 0;text-align:left;font-variant-numeric:tabular-nums}
+  .top-list li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;gap:8px}
+  @media (max-width:600px){main{padding:12px} canvas{height:240px} .hud{font-size:.95em} .controls{flex-direction:column} .controls label{width:100%;justify-content:space-between} select{flex:1}}
   .note{font-size:.9em;color:#fcd9a0}
 </style>
 </head>
 <body>
-<header><h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Xgo Outback Dash</h1><p>Help Roo hop the rocks and grab the gold coins. Space, tap or click to jump.</p></header>
+<header><h1><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Xgo Outback Dash</h1><p>Help Roo hop the rocks, bushes, logs, cacti and snakes and grab the crypto coins — BTC, ETH, SOL and MORPHO. Space, tap or click to jump (press again mid-air for a double jump), release early for a shorter hop. Down / S to duck. In-game demo coins only — no real crypto, no real money.</p></header>
 <main>
-  <div class="hud"><span>Score: <span id="score">0</span></span><span>Coins: <span id="coins">0</span></span><span>Best: <span id="best">0</span></span></div>
-  <canvas id="game" width="680" height="300"></canvas>
-  <div><button id="startBtn">Start game</button></div>
-  <p id="msg">Press Start, then jump over the rocks. Don't let Roo hit one!</p>
+  <div class="hud" aria-label="Scoreboard"><span>Score: <span id="score">0</span></span><span>Coins: <span id="coins">0</span></span><span>Crypto: <span id="cryptoVal">0</span></span><span>Combo: <span id="combo">×1</span></span><span>Level: <span id="level">1</span></span><span>Streak: <span id="streak">0</span></span><span>Best: <span id="best">0</span></span></div>
+  <div class="hud" id="powerHud" aria-label="Power-ups"><span id="powerStatus">No power-up — grab a ⭐ power-up in the game</span><span id="shieldStatus">Shield: off</span></div>
+  <canvas id="game" width="680" height="300" role="img" aria-label="Outback Dash game: Roo the kangaroo jumping over rocks, bushes, logs, cacti and snakes to collect crypto coins"></canvas>
+  <div class="controls" aria-label="Game settings">
+    <label for="difficulty">Difficulty
+      <select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option></select>
+    </label>
+    <label for="themeSel">Theme
+      <select id="themeSel"><option value="day" selected>Day</option><option value="sunset">Sunset</option><option value="night">Night</option></select>
+    </label>
+    <button id="muteBtn" type="button" aria-pressed="false">Sound: On</button>
+  </div>
+  <div class="btn-row">
+    <button id="startBtn">Start game</button>
+    <button id="pauseBtn" type="button" disabled>Pause</button>
+  </div>
+  <p id="msg" aria-live="polite">Press Start, then jump over the rocks. Don't let Roo hit one!</p>
+  <p class="note" style="text-align:left;max-width:680px;margin:0 auto">Crypto coins (in-game demo only): <b style="color:#facc15">₿ BTC +50</b> · <b style="color:#c084fc">Ξ ETH +35</b> · <b style="color:#2dd4bf">◎ SOL +25</b> · <b style="color:#60a5fa">M MORPHO +40</b>. Power-ups: 🧲 Magnet pulls coins · 🛡️ Shield survives one hit · ⭐ 2× points for 10 s. Combo grows when you collect coins quickly — up to ×5.</p>
+  <div class="log-panel" aria-label="Top scores on this device"><div class="log-head"><h2 style="margin:0;font-size:1em">Top scores — this device only</h2><button id="resetBestBtn" type="button">Reset best</button></div><p class="note" style="margin:4px 0 0">No server, no account — top 5 scores stored on this device only.</p><ol class="top-list" id="topScores"></ol></div>
   <div class="log-panel" aria-label="Demo log"><div class="log-head"><h2 style="margin:0;font-size:1em">Demo log</h2><button id="clearLogBtn" type="button">Clear log</button></div><p class="note" style="margin:4px 0 0">Demo log &middot; simulated entries only</p><ul class="demo-log" id="demoLog"></ul><p class="note">Privacy: your best score is stored on this device only &mdash; no account, no tracking, no ads, no real money.</p></div>
-  <p class="note">An original game — no copied characters, music or artwork. Everything is drawn with code. Works offline, no account, no ads.</p>
-  <p class="note">Xgo Outback Dash v1.3 — demo only, no real money.</p>
+  <p class="note">An original game — no copied characters, music or artwork. Everything is drawn with code, sounds are made with the Web Audio API (no audio files). Works offline, no account, no ads.</p>
+  <p class="note">Keyboard: Space / Up / W to jump (again mid-air for a double jump), Down / S to duck, P to pause, M to mute. <span id="versionTag">Xgo Outback Dash v101.0</span> — demo only, no real money.</p>
 </main>
 <script>
-const cv=document.getElementById('game'), ctx=cv.getContext('2d');
-const $=id=>document.getElementById(id);
-// Perf v1.3: cache HUD refs + last shown values (HUD was rewritten from the DOM every frame)
-const scoreEl=$('score'),coinsEl=$('coins'),bestEl=$('best'),msgEl=$('msg'),startEl=$('startBtn');
-let lastScore=-1,lastCoins=-1,lastBest=-1,rafId=0;
-let running=false, score=0, coins=0, best=0, speed=4, frame=0;
-// Perf v1.3: static sun + ground pre-rendered once to an offscreen canvas (was redrawn arc-by-arc every frame)
-const bg=document.createElement('canvas'); bg.width=680; bg.height=300;
-(function(){const b=bg.getContext('2d');
-  b.fillStyle='#fbbf24'; b.beginPath(); b.arc(600,50,28,0,Math.PI*2); b.fill();
-  b.fillStyle='#b45309'; b.fillRect(0,268,680,32);})();
-try{best=Number(localStorage.getItem('xgo_outback_dash_best')||0)}catch(e){best=0}
-$('best').textContent=best;
-const roo={x:80,y:220,w:44,h:44,vy:0,jumping:false};
-let obstacles=[], coinList=[];
-function reset(){score=0;coins=0;speed=4;frame=0;obstacles=[];coinList=[];roo.y=220;roo.vy=0;roo.jumping=false;updateHud();}
-function updateHud(){ // Perf v1.3: only touch the DOM when a value actually changed (was 3 text writes / frame)
+(function(){
+'use strict';
+var cv=document.getElementById('game');
+// Canvas stub-safe: jsdom without the canvas package returns null — fall back to a no-op so the game logic still runs and can be tested.
+function noopCtx(){return new Proxy({},{get:function(t,p){if(typeof p==='string')return function(){};return undefined;},set:function(){return true;}});}
+var ctx=cv.getContext('2d')||noopCtx();
+var $=function(id){return document.getElementById(id);};
+var scoreEl=$('score'),coinsEl=$('coins'),streakEl=$('streak'),bestEl=$('best'),msgEl=$('msg'),startEl=$('startBtn'),pauseEl=$('pauseBtn'),muteEl=$('muteBtn'),diffEl=$('difficulty'),themeEl=$('themeSel'),topEl=$('topScores'),resetEl=$('resetBestBtn');
+var lastScore=-1,lastCoins=-1,lastStreak=-1,lastBest=-1,lastCrypto=-1,lastCombo=-1,lastLevel=-1,rafId=0,lastTs=0;
+var cryptoEl=$('cryptoVal'),comboEl=$('combo'),levelEl=$('level'),powerEl=$('powerStatus'),shieldEl=$('shieldStatus');
+var running=false,paused=false,scoreFloat=0,score=0,coins=0,cryptoVal=0,combo=1,comboTimer=0,level=1,streak=0,best=0,speed=4,frame=0;
+var powerups=[],particles=[],shield=false,magnetUntil=0,doubleUntil=0,jumpsUsed=0,ducking=false;
+var milestoneNext=500,distObs=200,distCoin=120,obsGap=300,coinGap=200,hopPhase=0;
+var reducedMotion=false; try{reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){reducedMotion=false;}
+
+// --- Settings (persisted on this device only) ---
+var SETTINGS_KEY='xgo_outback_dash_settings_v101';
+var settings={difficulty:'normal',theme:'day',muted:false};
+try{var saved=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'null'); if(saved){if(saved.difficulty)settings.difficulty=saved.difficulty; if(saved.theme)settings.theme=saved.theme; if(typeof saved.muted==='boolean')settings.muted=saved.muted;}}catch(e){}
+function saveSettings(){try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));}catch(e){}}
+diffEl.value=settings.difficulty; themeEl.value=settings.theme;
+function applyMuteLabel(){muteEl.textContent=settings.muted?'Sound: Off':'Sound: On'; muteEl.setAttribute('aria-pressed',String(settings.muted));}
+applyMuteLabel();
+
+// --- Difficulty (v2 milestone): speed, spawn gap, jump strength and ramp ---
+var DIFFICULTY={easy:{speed:3,spawnEvery:95,jump:-12,ramp:0.3,obsGap:340},normal:{speed:4,spawnEvery:70,jump:-13,ramp:0.5,obsGap:300},hard:{speed:5.5,spawnEvery:55,jump:-14,ramp:0.7,obsGap:250}};
+function diff(){return DIFFICULTY[settings.difficulty]||DIFFICULTY.normal;}
+
+// --- Themes (v10 milestone): three pre-rendered backgrounds, no per-frame sky redraw ---
+var THEMES={
+  day:{skyTop:'#87ceeb',skyBot:'#fde68a',sun:'#fbbf24',ground:'#d97706',dirt:'#b45309',hill:'#a3c98a'},
+  sunset:{skyTop:'#7c2d12',skyBot:'#fdba74',sun:'#f97316',ground:'#92400e',dirt:'#78350f',hill:'#7f4a2d'},
+  night:{skyTop:'#0f172a',skyBot:'#334155',sun:'#e2e8f0',ground:'#57534e',dirt:'#292524',hill:'#1e293b'}
+};
+var bgs={};
+Object.keys(THEMES).forEach(function(name){
+  var c=document.createElement('canvas'); c.width=680; c.height=300; var b=c.getContext('2d');
+  if(b){var t=THEMES[name]; var g=b.createLinearGradient?b.createLinearGradient(0,0,0,300):null;
+    if(g){g.addColorStop(0,t.skyTop); g.addColorStop(0.7,t.skyBot); b.fillStyle=g;} else b.fillStyle=t.skyBot;
+    b.fillRect(0,0,680,300);
+    b.fillStyle=t.sun; b.beginPath(); b.arc(600,50,28,0,Math.PI*2); b.fill();
+    b.fillStyle=t.hill; b.beginPath(); b.moveTo(0,268); b.quadraticCurveTo(170,210,340,268); b.quadraticCurveTo(510,220,680,268); b.lineTo(680,300); b.lineTo(0,300); b.fill();
+    b.fillStyle=t.ground; b.fillRect(0,268,680,32); b.fillStyle=t.dirt; b.fillRect(0,268,680,4);}
+  bgs[name]=c;
+});
+var bg=bgs[settings.theme]||bgs.day;
+function applyTheme(name){settings.theme=name; bg=bgs[name]||bgs.day; saveSettings();}
+
+// --- Best score + top 5 (v30 milestone): device only, no server ---
+var BEST_KEY='xgo_outback_dash_best', TOP_KEY='xgo_outback_dash_top5_v101';
+try{best=Number(localStorage.getItem(BEST_KEY)||0)||0;}catch(e){best=0;}
+var top5=[]; try{top5=JSON.parse(localStorage.getItem(TOP_KEY)||'[]')||[]; if(!Array.isArray(top5))top5=[];}catch(e){top5=[];}
+function renderTop(){
+  topEl.innerHTML='';
+  if(!top5.length){var li=document.createElement('li'); li.textContent='No scores yet — play a game!'; topEl.appendChild(li); return;}
+  top5.slice(0,5).forEach(function(entry,i){
+    var li2=document.createElement('li');
+    var a=document.createElement('span'); a.textContent=(i+1)+'. '+entry.score+' pts';
+    var b=document.createElement('span'); b.textContent=entry.coins+' coins · '+(entry.crypto||0)+' crypto · L'+(entry.level||1)+' · '+entry.difficulty;
+    li2.append(a,b); topEl.appendChild(li2);
+  });
+}
+function saveTop(){
+  top5.push({score:score,coins:coins,crypto:cryptoVal,level:level,difficulty:settings.difficulty,at:new Date().toISOString().slice(0,10)});
+  top5.sort(function(a,b){return b.score-a.score;}); top5=top5.slice(0,5);
+  try{localStorage.setItem(TOP_KEY,JSON.stringify(top5));}catch(e){}
+  renderTop();
+}
+renderTop();
+
+// --- Sound (v2 milestone): Web Audio only, lazy init on a user gesture, no audio files ---
+var audioCtx=null;
+function ensureAudio(){ if(settings.muted)return null; try{ if(!audioCtx){var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return null; audioCtx=new AC();} if(audioCtx.state==='suspended')audioCtx.resume(); return audioCtx;}catch(e){return null;} }
+function tone(freq,dur,type,vol,slideTo){ var ac=ensureAudio(); if(!ac)return; try{ var o=ac.createOscillator(),g=ac.createGain(); o.type=type||'sine'; o.frequency.setValueAtTime(freq,ac.currentTime); if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,ac.currentTime+dur); g.gain.setValueAtTime(vol||0.08,ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+dur); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+dur);}catch(e){} }
+function sfxJump(){tone(440,0.15,'sine',0.08,660);}
+function sfxCoin(){tone(880,0.08,'sine',0.08); setTimeout(function(){tone(1320,0.12,'sine',0.08);},70);}
+function sfxCrash(){tone(160,0.3,'sawtooth',0.1,60);}
+function sfxPower(){tone(660,0.1,'triangle',0.09); setTimeout(function(){tone(990,0.15,'triangle',0.09);},80);}
+function sfxLevel(){tone(523,0.12,'sine',0.09); setTimeout(function(){tone(659,0.12,'sine',0.09);},100); setTimeout(function(){tone(784,0.2,'sine',0.09);},200);}
+function sfxMilestone(){tone(523,0.1,'sine',0.08); setTimeout(function(){tone(784,0.15,'sine',0.08);},90);}
+
+var roo={x:80,y:220,w:44,h:44,vy:0,jumping:false};
+var obstacles=[],coinList=[],clouds=[],dust=[];
+for(var ci=0;ci<3;ci++)clouds.push({x:ci*240+40,y:30+ci*22,w:70,s:0.4+ci*0.15});
+function reset(){scoreFloat=0;score=0;coins=0;cryptoVal=0;combo=1;comboTimer=0;level=1;streak=0;shield=false;magnetUntil=0;doubleUntil=0;jumpsUsed=0;powerups.length=0;particles.length=0;speed=diff().speed;frame=0;milestoneNext=500;distObs=200;distCoin=120;obsGap=diff().obsGap;coinGap=200;obstacles.length=0;coinList.length=0;dust.length=0;powerups.length=0;particles.length=0;roo.y=220;roo.vy=0;roo.jumping=false;updateHud();}
+function updateHud(){
   if(score!==lastScore){scoreEl.textContent=score;lastScore=score;}
   if(coins!==lastCoins){coinsEl.textContent=coins;lastCoins=coins;}
-  if(best!==lastBest){bestEl.textContent=best;lastBest=best;}}
-function jump(){if(!running)return; if(!roo.jumping){roo.vy=-13;roo.jumping=true;}}
-function spawn(){
-  if(frame%70===0) obstacles.push({x:680,y:232,w:28,h:38});
-  if(frame%110===0) coinList.push({x:680,y:205,r:12,taken:false}); // v1.1: coins lowered (was 170) so a small hop collects them
+  if(streak!==lastStreak){streakEl.textContent=streak;lastStreak=streak;}
+  if(best!==lastBest){bestEl.textContent=best;lastBest=best;}
+  if(cryptoVal!==lastCrypto){cryptoEl.textContent=cryptoVal;lastCrypto=cryptoVal;}
+  if(combo!==lastCombo){comboEl.textContent='×'+combo;lastCombo=combo;}
+  if(level!==lastLevel){levelEl.textContent=level;lastLevel=level;}
+  var ps=[]; if(Date.now()<magnetUntil)ps.push('🧲 Magnet on'); if(Date.now()<doubleUntil)ps.push('⭐ 2× points on'); if(!ps.length)ps.push('No power-up — grab a ⭐ power-up in the game');
+  powerEl.textContent=ps.join(' · '); shieldEl.textContent='Shield: '+(shield?'on 🛡️':'off');}
+// v101: crypto coins — in-game demo only, no real crypto/money. Each type has its own value.
+var COIN_TYPES=[
+ {sym:'₿',label:'BTC',color:'#facc15',value:50,w:0.15},
+ {sym:'M',label:'MORPHO',color:'#60a5fa',value:40,w:0.25},
+ {sym:'Ξ',label:'ETH',color:'#c084fc',value:35,w:0.25},
+ {sym:'◎',label:'SOL',color:'#2dd4bf',value:25,w:0.35}];
+function pickCoinType(){var r=Math.random(),a=0; for(var i=0;i<COIN_TYPES.length;i++){a+=COIN_TYPES[i].w; if(r<=a)return COIN_TYPES[i];} return COIN_TYPES[3];}
+function spawnPowerup(){var kinds=['magnet','shield','double']; var k=kinds[Math.floor(Math.random()*kinds.length)]; powerups.push({x:680,y:190,kind:k,taken:false});}
+// v10 milestone: three obstacle types, each with its own size — rocks are tall, bushes and logs are low and wide.
+function spawnObstacle(){
+  var r=Math.random(),o;
+  if(r<0.35)o={x:680,y:232,w:28,h:38,kind:'rock'};
+  else if(r<0.55)o={x:680,y:246,w:44,h:22,kind:'bush'};
+  else if(r<0.7)o={x:680,y:250,w:52,h:18,kind:'log'};
+  else if(r<0.85)o={x:680,y:228,w:18,h:42,kind:'cactus'};
+  else o={x:680,y:252,w:56,h:14,kind:'snake'};
+  obstacles.push(o);
 }
+function spawnCoins(){
+  // Coins arrive in a safe arc above the ground, never inside an obstacle's lane at spawn.
+  var y=205;
+  if(Math.random()<0.35){for(var i=0;i<3;i++)coinList.push({x:680+i*36,y:y-(i===1?18:0),r:12,taken:false,type:pickCoinType()});}
+  else coinList.push({x:680,y:y,r:12,taken:false,type:pickCoinType()});
+}
+function jump(){if(!running||paused)return;
+  if(!roo.jumping){roo.vy=diff().jump;roo.jumping=true;jumpsUsed=1;sfxJump();}
+  else if(jumpsUsed<2){roo.vy=diff().jump*0.9;jumpsUsed=2;sfxJump(); if(!reducedMotion)particles.push({x:roo.x+22,y:roo.y+44,r:4,life:12,color:'#fff'});}}
+function duck(on){ducking=!!on; if(on&&roo.y>=220)roo.h=26; else if(!on)roo.h=44;}
+function jumpCut(){if(roo.jumping&&roo.vy<0)roo.vy*=0.5;} // release early for a shorter hop
 function draw(){
-  // Perf v1.3: blit the pre-rendered background; font/textAlign set once, not per coin; plain for-loops, no per-frame closures
-  ctx.drawImage(bg,0,0);
+  if(!ctx||typeof ctx.drawImage!=='function')return;
+  try{ctx.drawImage(bg,0,0);}catch(e){}
+  // Parallax clouds (skipped when reduced motion is on)
+  if(!reducedMotion){ctx.fillStyle='rgba(255,255,255,.85)'; for(var i=0;i<clouds.length;i++){var cl=clouds[i]; ctx.beginPath(); ctx.arc(cl.x,cl.y,16,0,Math.PI*2); ctx.arc(cl.x+18,cl.y+4,12,0,Math.PI*2); ctx.fill();}}
   ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
-  for(let i=0;i<coinList.length;i++){const c=coinList[i]; if(c.taken)continue;
-    ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.fill();
-    ctx.fillStyle='#92400e'; ctx.fillText('$',c.x,c.y+4);}
-  for(let i=0;i<obstacles.length;i++){const o=obstacles[i];
-    ctx.fillStyle='#57534e'; ctx.fillRect(o.x,o.y,o.w,o.h);
-    ctx.fillStyle='#78716c'; ctx.fillRect(o.x+4,o.y+4,o.w-8,10);}
-  // Roo — original code-drawn kangaroo
-  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x,roo.y,roo.w,roo.h); // body
-  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+28,roo.y-14,16,16); // head
-  ctx.fillStyle='#fff'; ctx.fillRect(roo.x+38,roo.y-10,4,4); // eye
-  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+30,roo.y-26,5,14); ctx.fillRect(roo.x+40,roo.y-26,5,14); // ears
-  ctx.fillStyle='#78350f'; ctx.fillRect(roo.x-16,roo.y+30,20,8); // tail
+  for(var j=0;j<coinList.length;j++){var c=coinList[j]; if(c.taken)continue;
+    var t=c.type||COIN_TYPES[3]; var spin=reducedMotion?1:Math.abs(Math.cos(frame*0.08+j));
+    ctx.fillStyle=t.color; ctx.beginPath(); ctx.ellipse(c.x,c.y,Math.max(3,c.r*spin),c.r,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#1a1206'; ctx.font='bold 11px sans-serif'; ctx.fillText(t.sym,c.x,c.y+4); ctx.font='bold 12px sans-serif';}
+  for(var pj=0;pj<powerups.length;pj++){var pu=powerups[pj]; if(pu.taken)continue;
+    ctx.fillStyle='#f472b6'; ctx.beginPath(); ctx.arc(pu.x,pu.y,13,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.fillText(pu.kind==='magnet'?'🧲':pu.kind==='shield'?'🛡️':'⭐',pu.x,pu.y+4);}
+  for(var k=0;k<obstacles.length;k++){var o=obstacles[k];
+    if(o.kind==='rock'){ctx.fillStyle='#57534e'; ctx.fillRect(o.x,o.y,o.w,o.h); ctx.fillStyle='#78716c'; ctx.fillRect(o.x+4,o.y+4,o.w-8,10);}
+    else if(o.kind==='bush'){ctx.fillStyle='#15803d'; ctx.beginPath(); ctx.arc(o.x+12,o.y+12,12,0,Math.PI*2); ctx.arc(o.x+28,o.y+10,14,0,Math.PI*2); ctx.arc(o.x+38,o.y+14,10,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#14532d'; ctx.fillRect(o.x,o.y+16,o.w,6);}
+    else if(o.kind==='cactus'){ctx.fillStyle='#16a34a'; ctx.fillRect(o.x+6,o.y,o.w-12,o.h); ctx.fillRect(o.x,o.y+14,8,8); ctx.fillRect(o.x+o.w-8,o.y+20,8,8);}
+    else if(o.kind==='snake'){ctx.fillStyle='#84cc16'; ctx.fillRect(o.x,o.y+6,o.w,8); ctx.fillStyle='#3f6212'; ctx.fillRect(o.x+o.w-10,o.y+2,10,8);}
+    else {ctx.fillStyle='#78350f'; ctx.fillRect(o.x,o.y,o.w,o.h); ctx.fillStyle='#a16207'; ctx.fillRect(o.x+4,o.y+4,o.w-8,5);}}
+  // Roo — original code-drawn kangaroo, with a hop animation and dust puffs on landing
+  var legSwing=(!roo.jumping)?Math.sin(hopPhase)*5:4;
+  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x,roo.y,roo.w,roo.h);
+  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+28,roo.y-14,16,16);
+  ctx.fillStyle='#fff'; ctx.fillRect(roo.x+38,roo.y-10,4,4);
+  ctx.fillStyle='#a16207'; ctx.fillRect(roo.x+30,roo.y-26,5,14); ctx.fillRect(roo.x+40,roo.y-26,5,14);
+  ctx.fillStyle='#78350f'; ctx.fillRect(roo.x-16,roo.y+30,20,8);
+  ctx.fillStyle='#78350f'; ctx.fillRect(roo.x+6,roo.y+roo.h-6,10,6+legSwing*0.4); ctx.fillRect(roo.x+26,roo.y+roo.h-6,10,6-legSwing*0.4);
+  if(shield){ctx.strokeStyle='#60a5fa'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(roo.x+22,roo.y+22,34,0,Math.PI*2); ctx.stroke();}
+  if(!reducedMotion){for(var pi=0;pi<particles.length;pi++){var pa=particles[pi]; ctx.fillStyle=pa.color; ctx.beginPath(); ctx.arc(pa.x,pa.y,pa.r,0,Math.PI*2); ctx.fill();}}
+  if(!reducedMotion){ctx.fillStyle='rgba(180,140,90,.7)'; for(var d=0;d<dust.length;d++){var pu=dust[d]; ctx.beginPath(); ctx.arc(pu.x,pu.y,pu.r,0,Math.PI*2); ctx.fill();}}
 }
-function compact(arr,keep){let w=0; for(let r=0;r<arr.length;r++){if(keep(arr[r]))arr[w++]=arr[r];} arr.length=w;}
-function step(){
-  if(!running)return;
-  frame++; score++; if(frame%500===0) speed+=0.5;
-  roo.vy+=0.7; roo.y+=roo.vy;
-  if(roo.y>=220){roo.y=220;roo.vy=0;roo.jumping=false;}
-  spawn();
-  // Perf v1.3: in-place updates + in-place compaction (was 2 forEach + 2 filter allocations every frame)
-  for(let i=0;i<obstacles.length;i++)obstacles[i].x-=speed;
-  for(let i=0;i<coinList.length;i++)coinList[i].x-=speed;
-  compact(obstacles,o=>o.x>-40);
-  compact(coinList,c=>c.x>-20);
-  // coin pickup
-  for(let i=0;i<coinList.length;i++){const c=coinList[i];
-    if(!c.taken && Math.abs(c.x-(roo.x+22))<36 && Math.abs(c.y-(roo.y+22))<36){c.taken=true;coins++;score+=25;if(coins%5===0)logDemo('Demo coin collected \u2014 '+coins+' coins so far (simulated).');}} // v1.1: pickup window widened (was 30) to match the lower coins
-  // collision
-  for(let i=0;i<obstacles.length;i++){const o=obstacles[i];
-    if(roo.x+roo.w-6>o.x && roo.x+6<o.x+o.w && roo.y+roo.h-4>o.y){gameOver();return;}
+function compact(arr,keep){var w=0; for(var r=0;r<arr.length;r++){if(keep(arr[r]))arr[w++]=arr[r];} arr.length=w;}
+function step(ts){
+  if(!running||paused)return;
+  var dt=1; if(lastTs&&ts){dt=Math.min((ts-lastTs)/16.67,2);} lastTs=ts||0;
+  frame+=dt; scoreFloat+=dt; score=Math.floor(scoreFloat);
+  if(score>=milestoneNext){milestoneNext+=500; level++; scoreFloat+=50; score=Math.floor(scoreFloat); sfxLevel(); logDemo('Demo level up — level '+level+', +50 bonus (simulated).');}
+  if(comboTimer>0){comboTimer-=dt; if(comboTimer<=0)combo=1;}
+  if(powerups.length===0&&Math.random()<0.002)spawnPowerup();
+  speed=diff().speed+Math.floor(score/500)*diff().ramp;
+  if(!roo.jumping)hopPhase+=0.18*dt;
+  var wasAirborne=roo.jumping;
+  roo.vy+=0.7*dt; roo.y+=roo.vy*dt;
+  if(roo.y>=220){roo.y=220;roo.vy=0;jumpsUsed=0; if(wasAirborne&&!reducedMotion&&dust.length<6)dust.push({x:roo.x+22,y:266,r:5}); roo.jumping=false;}
+  // Fair spawns (v30 milestone): a minimum distance gap, so two obstacles can never overlap into an impossible jump.
+  distObs+=speed*dt; distCoin+=speed*dt;
+  if(distObs>=obsGap){spawnObstacle(); distObs=0; obsGap=diff().obsGap+Math.random()*140;}
+  if(distCoin>=coinGap){spawnCoins(); distCoin=0; coinGap=200+Math.random()*160;}
+  for(var i=0;i<obstacles.length;i++)obstacles[i].x-=speed*dt;
+  for(var j=0;j<coinList.length;j++)coinList[j].x-=speed*dt;
+  for(var q=0;q<powerups.length;q++)powerups[q].x-=speed*dt;
+  if(Date.now()<magnetUntil){for(var mj=0;mj<coinList.length;mj++){var mc=coinList[mj]; if(!mc.taken&&mc.x>roo.x&&mc.x<roo.x+220){mc.x-=4*dt; if(Math.abs(mc.y-(roo.y+22))>4)mc.y+=(roo.y+22>mc.y?2:-2)*dt;}}}
+  for(var pz=0;pz<particles.length;pz++){particles[pz].life-=dt; particles[pz].r+=0.2*dt;}
+  compact(particles,function(pt){return pt.life>0;});
+  compact(powerups,function(pp){return pp.x>-20;});
+  for(var ci2=0;ci2<clouds.length;ci2++){clouds[ci2].x-=speed*0.3*dt; if(clouds[ci2].x<-80)clouds[ci2].x=700;}
+  for(var di=0;di<dust.length;di++){dust[di].x-=speed*0.5*dt; dust[di].r+=0.3*dt;}
+  compact(dust,function(p){return p.r<12;});
+  compact(obstacles,function(o){return o.x>-60;});
+  compact(coinList,function(c){return c.x>-20;});
+  for(var k=0;k<coinList.length;k++){var c2=coinList[k];
+    if(!c2.taken&&Math.abs(c2.x-(roo.x+22))<36&&Math.abs(c2.y-(roo.y+22))<36){c2.taken=true;coins++;streak++;
+      var mult=Date.now()<doubleUntil?2:1; if(comboTimer>0)combo=Math.min(5,combo+1); else combo=1; comboTimer=180;
+      var val=(c2.type||COIN_TYPES[3]).value; cryptoVal+=val; scoreFloat+=(val+25)*combo*mult; score=Math.floor(scoreFloat); sfxCoin();
+      if(!reducedMotion)for(var bx=0;bx<6;bx++)particles.push({x:c2.x,y:c2.y,r:3,life:14,color:(c2.type||COIN_TYPES[3]).color});
+      if(combo>=3)logDemo('Demo combo ×'+combo+' — '+(c2.type||COIN_TYPES[3]).label+' coin +'+((val+25)*combo*mult)+' pts (simulated).');
+      else if(streak%5===0){scoreFloat+=50;score=Math.floor(scoreFloat);logDemo('Demo coin streak — '+streak+' in a row, +50 bonus (simulated).');}
+      else if(coins%5===0)logDemo('Demo crypto coin collected — '+coins+' coins, '+cryptoVal+' in-game crypto value (simulated).');}}
+  for(var pk=0;pk<powerups.length;pk++){var pw=powerups[pk];
+    if(!pw.taken&&Math.abs(pw.x-(roo.x+22))<36&&Math.abs(pw.y-(roo.y+22))<36){pw.taken=true; sfxPower();
+      if(pw.kind==='magnet'){magnetUntil=Date.now()+8000; logDemo('Demo power-up — Magnet for 8 s (simulated).');}
+      else if(pw.kind==='shield'){shield=true; logDemo('Demo power-up — Shield, survives one hit (simulated).');}
+      else {doubleUntil=Date.now()+10000; logDemo('Demo power-up — 2× points for 10 s (simulated).');}}}
+  for(var m=0;m<obstacles.length;m++){var ob=obstacles[m];
+    if(roo.x+roo.w-6>ob.x&&roo.x+6<ob.x+ob.w&&roo.y+roo.h-4>ob.y){
+      if(shield){shield=false; obstacles.splice(m,1); streak=0; combo=1; sfxPower(); logDemo('Demo shield saved Roo — one hit absorbed (simulated).'); continue;}
+      gameOver();return;}
   }
   updateHud(); draw();
   rafId=requestAnimationFrame(step);
 }
 function gameOver(){
-  running=false;
-  if(score>best){best=score; try{localStorage.setItem('xgo_outback_dash_best',String(best))}catch(e){}}
-  rafId=0; updateHud(); msgEl.textContent='Game over! Score '+score+' — coins '+coins+'. Press Start to play again.';
-  if(score>0&&score>=best)logDemo('Demo new best score: '+score+' (simulated).'); else logDemo('Demo game over \u2014 score '+score+', coins '+coins+' (simulated).');
-  startEl.textContent='Play again';
+  running=false; paused=false; streak=0;
+  if(score>best){best=score; try{localStorage.setItem(BEST_KEY,String(best));}catch(e){}}
+  if(score>0)saveTop();
+  if(rafId)cancelAnimationFrame(rafId); rafId=0; lastTs=0; updateHud();
+  sfxCrash();
+  msgEl.textContent='Game over! Score '+score+' — coins '+coins+', crypto '+cryptoVal+', level '+level+'. Press Start to play again.';
+  if(score>0&&score>=best)logDemo('Demo new best score: '+score+' (simulated).'); else logDemo('Demo game over — score '+score+', coins '+coins+', crypto '+cryptoVal+' (simulated).');
+  startEl.textContent='Play again'; pauseEl.textContent='Pause'; pauseEl.disabled=true;
 }
-startEl.addEventListener('click',()=>{ // Perf v1.3: cancel any live loop first — double-tapping Start used to run two loops at 2x speed
-  if(rafId)cancelAnimationFrame(rafId); rafId=0;
-  reset();running=true;logDemo('Demo game started (simulated).');msgEl.textContent='Go! Jump the rocks, grab the coins.';startEl.textContent='Restart';draw();rafId=requestAnimationFrame(step);});
-document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump();}});
+function startGame(){
+  if(rafId)cancelAnimationFrame(rafId); rafId=0; lastTs=0;
+  reset(); running=true; paused=false;
+  logDemo('Demo game started ('+settings.difficulty+', '+settings.theme+' theme — simulated).');
+  msgEl.textContent='Go! Jump the rocks, grab the coins.'; startEl.textContent='Restart';
+  pauseEl.disabled=false; pauseEl.textContent='Pause';
+  ensureAudio(); draw(); rafId=requestAnimationFrame(step);
+}
+function togglePause(){
+  if(!running)return;
+  paused=!paused;
+  if(paused){if(rafId)cancelAnimationFrame(rafId); rafId=0; lastTs=0; msgEl.textContent='Paused — press Pause again or Start to resume.'; pauseEl.textContent='Resume'; logDemo('Demo game paused (simulated).');}
+  else {msgEl.textContent='Go! Jump the rocks, grab the coins.'; pauseEl.textContent='Pause'; logDemo('Demo game resumed (simulated).'); rafId=requestAnimationFrame(step);}
+}
+function toggleSound(){settings.muted=!settings.muted; saveSettings(); applyMuteLabel(); if(!settings.muted)ensureAudio(); logDemo(settings.muted?'Demo sound muted (simulated).':'Demo sound on (simulated).');}
+startEl.addEventListener('click',startGame);
+pauseEl.addEventListener('click',togglePause);
+muteEl.addEventListener('click',toggleSound);
+diffEl.addEventListener('change',function(){settings.difficulty=diffEl.value; saveSettings(); logDemo('Demo difficulty set to '+settings.difficulty+' (simulated).');});
+themeEl.addEventListener('change',function(){applyTheme(themeEl.value); draw(); logDemo('Demo theme set to '+settings.theme+' (simulated).');});
+document.addEventListener('keydown',function(e){
+  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault(); jump();}
+  else if(e.code==='ArrowDown'||e.code==='KeyS'){e.preventDefault(); duck(true);}
+  else if(e.code==='KeyP'){togglePause();}
+  else if(e.code==='KeyM'){toggleSound();}
+});
+document.addEventListener('keyup',function(e){if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jumpCut(); if(e.code==='ArrowDown'||e.code==='KeyS')duck(false);});
 cv.addEventListener('pointerdown',jump,{passive:true});
-// Perf v1.3: stop burning frames when the tab is hidden
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){running=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;msgEl.textContent='Paused — press Start to play again.';startEl.textContent='Play again';}});
-const __logEl=document.getElementById('demoLog');
-function logDemo(msg){if(!__logEl)return;const li=document.createElement('li');const t=new Date();const p2=n=>String(n).padStart(2,'0');const tm=document.createElement('time');tm.textContent=p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds());const sp=document.createElement('span');sp.textContent=msg;li.append(tm,sp);__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();} // Perf v1.3: textContent, no innerHTML parse
-document.getElementById('clearLogBtn').addEventListener('click',()=>{__logEl.innerHTML='';logDemo('Demo log cleared \u2014 simulated entries only.');});
-logDemo('Demo log started \u2014 simulated entries only.');
-logDemo('Demo game ready \u2014 no real money, no ads.');
-draw();
+// Pause (not end) when the tab is hidden — resuming keeps the same game.
+document.addEventListener('visibilitychange',function(){if(document.hidden&&running&&!paused)togglePause();});
+var __logEl=document.getElementById('demoLog');
+function logDemo(msg){if(!__logEl)return;var li=document.createElement('li');var t=new Date();var p2=function(n){return String(n).padStart(2,'0');};var tm=document.createElement('time');tm.textContent=p2(t.getHours())+':'+p2(t.getMinutes())+':'+p2(t.getSeconds());var sp=document.createElement('span');sp.textContent=msg;li.append(tm,sp);__logEl.prepend(li);while(__logEl.children.length>8)__logEl.lastChild.remove();}
+document.getElementById('clearLogBtn').addEventListener('click',function(){__logEl.innerHTML='';logDemo('Demo log cleared — simulated entries only.');});
+// Reset best: two-step arm (no pop-up), clears best + top 5.
+var resetArmed=false;
+resetEl.addEventListener('click',function(){
+  if(!resetArmed){resetArmed=true; resetEl.textContent='Tap again to confirm'; setTimeout(function(){resetArmed=false; resetEl.textContent='Reset best';},3000); return;}
+  resetArmed=false; resetEl.textContent='Reset best'; best=0; top5=[];
+  try{localStorage.removeItem(BEST_KEY); localStorage.removeItem(TOP_KEY);}catch(e){}
+  updateHud(); renderTop(); logDemo('Demo best score and top scores reset (simulated).');
+});
+logDemo('Demo log started — simulated entries only.');
+logDemo('Demo game ready — no real money, no ads.');
+updateHud(); draw();
+// Test / debug handle: read-only state plus the real actions, for jsdom tests.
+window.OutbackDash={state:function(){return {running:running,paused:paused,score:score,coins:coins,cryptoVal:cryptoVal,combo:combo,level:level,streak:streak,best:best,speed:speed,difficulty:settings.difficulty,theme:settings.theme,muted:settings.muted,rooY:roo.y,jumping:roo.jumping,shield:shield,obstacles:obstacles.length,coinsOnScreen:coinList.length,powerups:powerups.length,topCount:top5.length};},
+  startGame:startGame,togglePause:togglePause,toggleSound:toggleSound,jump:jump,duck:duck,gameOver:gameOver,spawnPowerup:spawnPowerup,spawnCoins:spawnCoins,COIN_TYPES:COIN_TYPES,setDifficulty:function(d){settings.difficulty=d; diffEl.value=d; saveSettings();},setTheme:function(t){applyTheme(t); themeEl.value=t; draw();}};
+})();
 </script>
 </body>
 </html>
