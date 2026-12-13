@@ -1,5 +1,7 @@
 # Xgo Outback Dash — v101.0
 
+© 2026 Joel Garland / Xgo — All rights reserved. Do not copy, redistribute or use commercially without permission.
+
 An original Australian arcade game: help Roo hop the rocks, bushes, logs, cacti and snakes and grab the crypto coins in the Outback. Score points for distance and crypto coins, build combos, grab power-ups, level up, and try to beat your best — on this device only. **In-game demo coins only — no real crypto, no real money, no real trading.**
 
 ## What's new in v101.0 — crypto coins, more interactivity, Google Play prep
@@ -90,3 +92,7 @@ v101.0 re-test, 13 Dec 2026: `node --check` pass (script extracted from `index.h
 v100.0 re-test, 13 Dec 2026: `node --check` pass (script extracted from `index.html`); jsdom 42/42 pass — page loads with no errors, version is v100.0 with no v1.3 string remaining, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", HUD/controls/leaderboard all present, responsive CSS checks (600px breakpoint, fluid canvas, wrapping HUD/controls, 48px targets), Start works and the score advances, Space jumps, obstacles/coins spawn, Pause freezes and resumes the score, double Start runs a single loop, difficulty/theme/mute persist to localStorage, game over saves best and the leaderboard, two-step Reset best clears both, Clear log works.
 
 v1.3 re-test, 13 Dec 2026: `node --check` pass; jsdom 7/7 pass — page loads, demo log seeded with 2 entries and labelled "Demo log · simulated entries only", Start works and is logged, the loop advances the score, a mid-game restart runs a single loop, Clear log works.
+
+## Contribute
+
+Want to help add to this project? See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions are welcome via pull request and are licensed to Joel Garland / Xgo — see CONTRIBUTING.md for details.
